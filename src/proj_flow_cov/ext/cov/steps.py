@@ -9,7 +9,7 @@ The **proj_flow_cov.ext.cov.steps** replaces the ``"Test"`` step and provides th
 from proj_flow.api import env, release, step
 
 from proj_flow_cov.base.config import load_collect_config
-from proj_flow_cov.ext.cov.tool import find_cov, settings
+from proj_flow_cov.base.tool import find_cov, settings
 
 PREVIOUS_TEST = step.get_registered("Test")
 

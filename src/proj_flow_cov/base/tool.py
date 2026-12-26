@@ -2,7 +2,8 @@
 # This code is licensed under MIT license (see LICENSE for details)
 
 """
-The **proj_flow_cov.ext.cov.tool** finds the ``cov`` executable.
+The **proj_flow_cov.base.tool** finds the ``cov`` executable and its
+report filters.
 """
 
 import os
@@ -65,3 +66,15 @@ def find_cov(config: env.Config, rt: env.Runtime) -> str | None:
         level=env.Msg.STATUS,
     )
     return None
+
+
+def find_filter(cov: str, name: str) -> Path | None:
+    """Finds a filter installed with given ``cov``, as ``cov report -f`` does."""
+    executable = Path(cov).resolve()
+    version = _version(executable)
+    if version is None:
+        return None
+    share = executable.parent.parent / "share" / f"cov-{version[0]}.{version[1]}"
+    suffix = ".exe" if os.name == "nt" else ""
+    filename = share / "filters" / f"{name}{suffix}"
+    return filename if filename.is_file() else None
