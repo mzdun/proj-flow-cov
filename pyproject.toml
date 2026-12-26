@@ -24,7 +24,7 @@ classifiers = [
 ]
 description = "This proj_flow extension gathers and reports code coverage with github.com/mzdun/cov"
 dynamic = ["version"]
-dependencies = ["proj-flow~=0.41"]
+dependencies = ["proj-flow~=0.41", "requests~=2.32"]
 keywords = [
   'C/C++',
   'build-tool',

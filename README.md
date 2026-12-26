@@ -68,3 +68,48 @@ cov:
   # Where to export the HTML report.
   html: build/html
 ```
+
+## Coveralls
+
+The `proj_flow_cov.ext.coveralls` extension sends the same coverage to [Coveralls](https://coveralls.io) as a parallel build. Add it after `proj_flow_cov.ext.cov`, which gathers the coverage:
+
+```yaml
+extensions:
+  - proj_flow.ext.cplusplus
+  - proj_flow_cov.ext.cov
+  - proj_flow_cov.ext.coveralls
+```
+
+The names do not clash with the `coveralls` command from `proj-flow-test-coverage`.
+
+| Call | Result |
+| ---- | ------ |
+| `./flow run -s Coveralls` | For each configuration with `coverage` set, converts the output of `cov collect`, without the excluded lines, to a partial report in `build/artifacts/coverage`. Uploads it, if the configuration also has `upload_to_coveralls` set |
+| `./flow coveralls-finalize` | Closes the parallel build of the current GitHub workflow and shows the final report from everything in `build/artifacts/coverage`. In a workflow for a pull request, also adds it as a comment |
+
+Nothing is sent to Coveralls without `COVERALLS_REPO_TOKEN` in the environment. The token is not stored in the partial reports.
+
+On GitHub, run the `Coveralls` step after `Test` in each build and store `build/artifacts/coverage` as an artifact, with a different `_coverage-*` name in each build. Then add a job, which needs all the builds and downloads the artifacts to the same directory:
+
+```yaml
+coverage:
+  needs: build
+  runs-on: ubuntu-latest
+  permissions:
+    contents: read # checkout
+    pull-requests: write # comment with the final report
+  steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: _coverage-*
+        path: build/artifacts/coverage
+    - run: python .flow/flow.py coveralls-finalize
+      env:
+        COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
+        GH_TOKEN: ${{ github.token }}
+```
+
+GitHub generates `github.token` for each job, with only the `permissions` listed there, so there is no secret to set up for it. It still needs to be passed as `GH_TOKEN`, which is where `gh` looks for it.
+
+`coveralls-finalize` also sets the `has_coverage` output of the workflow step.
