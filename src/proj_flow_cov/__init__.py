@@ -6,4 +6,4 @@ The **proj_flow_cov** contains only ``__version__``, so it is easy to load.
 The extension itself is in :mod:`proj_flow_cov.ext`.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
