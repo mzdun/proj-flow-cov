@@ -43,6 +43,17 @@
 
 5. Provide `.covcollect` in the build directory, e.g. with `configure_file`. See [Using cov in a project](https://github.com/mzdun/cov/blob/main/docs/usage.md).
 
+   With Visual Studio 2026, `cov_setup_coverage()` also finds the coverage tool installed with the compiler, which is much faster than OpenCppCoverage. To use it, `cov` 0.28.0 or newer needs its path and the programs to observe:
+
+   ```ini
+   [msvc]
+       coverage-tool = @COV_MS_COVERAGE_TOOL@
+       exec = bin/my-app
+       exec = bin/test/*
+   ```
+
+   Set `COV_MS_COVERAGE_TOOL` to an empty string before `configure_file`, if it is not found. If the tests install any of these programs, call `cov_install_ms_coverage_runtime(<target> DESTINATION <dir>)` next to its `install(TARGETS)`; without it, the installed copies do not start while the coverage is gathered.
+
 6. Call `cov init` once, to create the repository for the reports.
 
 ## Steps
